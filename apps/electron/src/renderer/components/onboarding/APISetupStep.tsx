@@ -5,10 +5,11 @@ import { StepFormLayout, BackButton, ContinueButton } from "./primitives"
 import type { LlmAuthType, LlmProviderType } from "@craft-agent/shared/config/llm-connections"
 
 /** Provider segment for the segmented control */
-export type ProviderSegment = 'anthropic' | 'openai' | 'copilot'
+export type ProviderSegment = 'anthropic' | 'openai_direct' | 'openai' | 'copilot'
 
 const SEGMENT_LABELS: Record<ProviderSegment, string> = {
   anthropic: 'Claude',
+  openai_direct: 'ChatGPT',
   openai: 'Codex',
   copilot: 'GitHub Copilot',
 }
@@ -21,6 +22,7 @@ const BetaBadge = () => (
 
 const SEGMENT_DESCRIPTIONS: Record<ProviderSegment, React.ReactNode> = {
   anthropic: <>Use Claude Agent SDK as the main agent.<br />Configure with your Claude subscription or API key.</>,
+  openai_direct: <>Use the native OpenAI API with GPT-4o, o3, and more.<BetaBadge /><br />Configure with your OpenAI API key.</>,
   openai: <>Use Codex CLI as the main agent.<BetaBadge /><br />Configure with your ChatGPT subscription or OpenAI API key.</>,
   copilot: <>Use Copilot Agent as the main agent.<BetaBadge /><br />Configure with your GitHub Copilot subscription.</>,
 }
@@ -38,6 +40,7 @@ const SEGMENT_DESCRIPTIONS: Record<ProviderSegment, React.ReactNode> = {
 export type ApiSetupMethod =
   | 'anthropic_api_key'
   | 'claude_oauth'
+  | 'openai_direct_api_key'
   | 'chatgpt_oauth'
   | 'openai_api_key'
   | 'copilot_oauth'
@@ -54,6 +57,8 @@ export function apiSetupMethodToConnectionTypes(method: ApiSetupMethod): {
       return { providerType: 'anthropic', authType: 'oauth' };
     case 'anthropic_api_key':
       return { providerType: 'anthropic', authType: 'api_key' };
+    case 'openai_direct_api_key':
+      return { providerType: 'openai_direct', authType: 'api_key' };
     case 'chatgpt_oauth':
       return { providerType: 'openai', authType: 'oauth' };
     case 'openai_api_key':
@@ -85,6 +90,13 @@ const API_SETUP_OPTIONS: ApiSetupOption[] = [
     description: 'Pay-as-you-go via Anthropic, OpenRouter, or compatible APIs.',
     icon: <Key className="size-4" />,
     providerType: 'anthropic',
+  },
+  {
+    id: 'openai_direct_api_key',
+    name: 'OpenAI API Key',
+    description: 'Use GPT-4o, o3, o4-mini, and more via the native OpenAI API.',
+    icon: <Key className="size-4" />,
+    providerType: 'openai_direct',
   },
   {
     id: 'chatgpt_oauth',
@@ -187,7 +199,7 @@ function ProviderSegmentedControl({
   activeSegment: ProviderSegment
   onSegmentChange: (segment: ProviderSegment) => void
 }) {
-  const segments: ProviderSegment[] = ['anthropic', 'openai', 'copilot']
+  const segments: ProviderSegment[] = ['anthropic', 'openai_direct', 'openai', 'copilot']
 
   return (
     <div className="flex rounded-xl bg-foreground/[0.03] p-1 mb-4">
