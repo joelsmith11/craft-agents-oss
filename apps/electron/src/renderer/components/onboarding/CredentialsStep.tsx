@@ -51,7 +51,8 @@ export function CredentialsStep({
   const isCopilotOAuth = apiSetupMethod === 'copilot_oauth'
   const isAnthropicApiKey = apiSetupMethod === 'anthropic_api_key'
   const isOpenAiApiKey = apiSetupMethod === 'openai_api_key'
-  const isApiKey = isAnthropicApiKey || isOpenAiApiKey
+  const isOpenAiDirectApiKey = apiSetupMethod === 'openai_direct_api_key'
+  const isApiKey = isAnthropicApiKey || isOpenAiApiKey || isOpenAiDirectApiKey
 
   // Copilot device code clipboard handling
   const [copiedCode, setCopiedCode] = useState(false)
@@ -247,10 +248,12 @@ export function CredentialsStep({
 
   // --- API Key flow ---
   // Determine provider type and description based on selected method
-  const providerType = isOpenAiApiKey ? 'openai' : 'anthropic'
-  const apiKeyDescription = isOpenAiApiKey
-    ? "Enter your OpenAI API key."
-    : "Enter your API key. Optionally configure a custom endpoint for OpenRouter, Ollama, or compatible APIs."
+  const providerType = (isOpenAiApiKey || isOpenAiDirectApiKey) ? 'openai' : 'anthropic'
+  const apiKeyDescription = isOpenAiDirectApiKey
+    ? "Enter your OpenAI API key to use GPT-4o, o3, o4-mini, and more."
+    : isOpenAiApiKey
+      ? "Enter your OpenAI API key."
+      : "Enter your API key. Optionally configure a custom endpoint for OpenRouter, Ollama, or compatible APIs."
 
   return (
     <StepFormLayout

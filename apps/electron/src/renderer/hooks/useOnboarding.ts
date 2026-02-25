@@ -81,6 +81,7 @@ interface UseOnboardingReturn {
 const BASE_SLUG_FOR_METHOD: Record<ApiSetupMethod, string> = {
   anthropic_api_key: 'anthropic-api',
   claude_oauth: 'claude-max',
+  openai_direct_api_key: 'openai-direct',
   chatgpt_oauth: 'codex',
   openai_api_key: 'codex-api',
   copilot_oauth: 'copilot',
@@ -134,6 +135,14 @@ function apiSetupMethodToConnectionSetup(
       return {
         slug,
         credential: options.credential,
+      }
+    case 'openai_direct_api_key':
+      return {
+        slug,
+        credential: options.credential,
+        baseUrl: options.baseUrl,
+        defaultModel: options.connectionDefaultModel,
+        models: options.models,
       }
     case 'openai_api_key':
       return {
